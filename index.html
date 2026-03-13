@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title> Y2k Cotton Candy Photobooth</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Silkscreen&family=Pixelify+Sans&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Cotton Candy Palette: Strictly Pink, White, and Black */
+            --pink: #ffb6c1; 
+            --light-pink: #ffe6ea; 
+            --pale-pink: #fff0f5;
+            --white: #ffffff; 
+            --black: #1a1a1a; /* Used ONLY for lines and text */
+        }
+
+        body { 
+            font-family: 'VT323', monospace; 
+            background-color: var(--pale-pink); 
+            /* Classic Pink Grid Background */
+            background-image: 
+                linear-gradient(var(--pink) 1px, transparent 1px),
+                linear-gradient(90deg, var(--pink) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: var(--black); 
+            margin: 0; padding: 20px; 
+            display: flex; justify-content: center; align-items: center; min-height: 95vh;
+            user-select: none; overflow-x: hidden;
+        }
+
+        /* ========================================= */
+        /* --- RETRO BOOT SCREEN CSS ADDED --- */
+        /* ========================================= */
+        #boot-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--black); 
+            z-index: 99999; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; padding: 20px;
+            box-sizing: border-box; transition: opacity 0.5s ease;
+        }
+        .boot-text-container {
+            width: 100%; max-width: 600px;
+        }
+        .boot-line { 
+            font-family: 'Press Start 2P', monospace; /* Authentic pixel font */
+            color: var(--pink);
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0 0 15px 0;
+            display: none; /* Hidden initially */
+            text-shadow: 2px 2px 0px rgba(255, 182, 193, 0.3);
+        }
+        .blink-cursor { animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- SCREEN MANAGEMENT --- */
+        .screen { display: none; gap: 25px; align-items: stretch; justify-content: center; max-width: 1050px; width: 100%; }
+        .screen.active { display: flex; }
+
+        /* --- RETRO WINDOW PANELS --- */
+        .panel {
+            background: var(--white); border: 3px solid var(--black); 
+            box-shadow: 8px 8px 0px var(--pink); 
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        
+        .window-header {
+            background: var(--pink); border-bottom: 3px solid var(--black);
+            padding: 6px 12px; display: flex; justify-content: space-between; align-items: center;
+            font-size: 22px; color: var(--black); letter-spacing: 1px;
+        }
+        .window-controls { display: flex; gap: 6px; }
+        .window-controls span {
+            display: flex; justify-content: center; align-items: center;
+            width: 16px; height: 16px; background: var(--white); border: 2px solid var(--black);
+            color: var(--black); font-size: 12px; font-weight: bold; cursor: pointer;
+            box-shadow: 1px 1px 0px var(--black);
+        }
+        .window-controls span:active { transform: translate(1px, 1px); box-shadow: none; }
+        
+        .panel-content { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; align-items: center; }
+        .side-panel { width: 300px; flex-shrink: 0; }
+        .main-panel { flex-grow: 1; text-align: center; width: 100%; }
+
+        h2 { 
+            font-family: 'Press Start 2P', monospace; font-size: 18px;
+            margin: 0 0 20px 0; color: var(--white); text-shadow: 2px 2px 0px var(--black);
+            -webkit-text-stroke: 1px var(--black); border-bottom: 3px dashed var(--pink); padding-bottom: 15px; width: 100%;
+        }
+
+        /* --- BUTTONS --- */
+        .action-btn { 
+            font-family: 'VT323', monospace; font-size: 32px; padding: 12px 20px; 
+            cursor: pointer; border: 3px solid var(--black); box-shadow: 4px 4px 0px var(--black); 
+            background: var(--pink); color: var(--white); transition: 0.1s; width: 100%;
+            text-transform: uppercase; margin-bottom: 10px; text-shadow: 1px 1px 0px var(--black);
+            box-sizing: border-box;
+        }
+        .action-btn:active { transform: translate(4px, 4px); box-shadow: 0px 0px 0px var(--black); }
+        .action-btn:hover { background: var(--black); color: var(--pink); }
+        .action-btn.secondary { background: var(--white); color: var(--black); text-shadow: none;}
+        .action-btn.secondary:hover { background: var(--light-pink); color: var(--black); }
+        .action-btn.blue { background: #a2d5f2; color: var(--black); text-shadow: none; }
+
+        .list-btn {
+            font-family: 'VT323', monospace; font-size: 24px; padding: 10px; margin-bottom: 8px;
+            background: var(--white); border: 2px solid var(--black); cursor: pointer;
+            text-align: left; width: 100%; transition: 0.1s; color: var(--black);
+            box-sizing: border-box;
+        }
+        .list-btn:hover { background: var(--light-pink); transform: translateX(4px); box-shadow: -4px 4px 0px var(--pink); }
+        .list-btn.active { background: var(--pink); color: var(--black); transform: translate(2px, 2px); border: 2px solid var(--black); font-weight: bold;}
+
+        .scroll-list { overflow-y: auto; padding-right: 10px; margin-bottom: 15px; width: 100%; box-sizing: border-box; }
+        .scroll-list::-webkit-scrollbar { width: 14px; }
+        .scroll-list::-webkit-scrollbar-thumb { background: var(--pink); border: 2px solid var(--black); }
+        
+        #filterList { flex-grow: 1; max-height: 280px; }
+
+        /* --- CAMERA & ANIMATIONS --- */
+        .camera-wrapper { 
+            position: relative; border: 4px solid var(--black); background: #222; 
+            width: 600px; max-width: 100%; aspect-ratio: 4/3; height: auto; margin-bottom: 20px; box-shadow: inset 0px 0px 10px rgba(0,0,0,0.5);
+            display: flex; justify-content: center; align-items: center; box-sizing: border-box; overflow: hidden;
+        }
+        .camera-wrapper::before { content: '⌜'; position: absolute; top: 15px; left: 15px; font-size: 40px; color: var(--pink); z-index: 5; line-height: 20px; font-family: sans-serif;}
+        .camera-wrapper::after { content: '⌟'; position: absolute; bottom: 15px; right: 15px; font-size: 40px; color: var(--pink); z-index: 5; line-height: 20px; font-family: sans-serif;}
+        
+        video { transform: scaleX(-1); width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s; }
+        .flash-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background: white; opacity: 0; pointer-events: none; z-index: 10; }
+        .flash-active { opacity: 1 !important; transition: opacity 0.05s; }
+
+        #countdownOverlay {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-family: 'Press Start 2P', monospace; font-size: 120px;
+            color: var(--pink); text-shadow: 6px 6px 0px var(--black);
+            -webkit-text-stroke: 4px var(--black); z-index: 15; display: none; pointer-events: none;
+        }
+
+        .anim-snap-clone {
+            position: fixed; z-index: 9999; border: 3px solid var(--black);
+            box-shadow: 4px 4px 0px var(--pink); pointer-events: none; object-fit: cover;
+        }
+
+        .button-row { display: flex; gap: 15px; width: 100%; }
+
+        /* --- MULTI-SELECT GALLERY --- */
+        .gallery-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px;
+            width: 100%; max-height: 400px; overflow-y: auto; padding: 15px; box-sizing: border-box;
+            background: var(--light-pink); border: 3px solid var(--black); box-shadow: inset 4px 4px 0px rgba(0,0,0,0.05);
+        }
+        .gallery-item {
+            border: 3px solid var(--black); background: var(--white); padding: 8px; padding-bottom: 25px;
+            cursor: pointer; transition: 0.1s; position: relative; box-shadow: 4px 4px 0px var(--pink);
+        }
+        .gallery-item img { width: 100%; height: 110px; object-fit: cover; display: block; border: 2px solid var(--black);}
+        .gallery-item:hover { transform: scale(1.05) rotate(-2deg); box-shadow: 6px 6px 0px var(--black); z-index: 2;}
+        
+        .gallery-item.selected { border-color: var(--pink); background: var(--pink); box-shadow: 6px 6px 0px var(--black); transform: scale(1.05); }
+        .selection-badge {
+            position: absolute; top: -12px; right: -12px; background: var(--white); color: var(--black);
+            border: 3px solid var(--black); border-radius: 50%; width: 30px; height: 30px;
+            display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px;
+            box-shadow: 2px 2px 0px var(--pink); z-index: 5;
+        }
+        .view-icon {
+            position: absolute; top: 12px; left: 12px; background: var(--white);
+            border: 2px solid var(--black); border-radius: 50%; width: 28px; height: 28px;
+            display: flex; justify-content: center; align-items: center; font-size: 14px;
+            cursor: pointer; box-shadow: 2px 2px 0px var(--pink); z-index: 10;
+        }
+        .view-icon:hover { background: var(--light-pink); transform: scale(1.1); }
+
+        /* --- MODAL (Enlarged Photo) --- */
+        .modal-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0, 0.7);
+            display: none; justify-content: center; align-items: center; z-index: 100; padding: 10px; box-sizing: border-box;
+        }
+        .modal-content {
+            background: var(--white); border: 4px solid var(--black); padding: 0;
+            box-shadow: 12px 12px 0px var(--pink); max-width: 680px; width: 100%; 
+        }
+        .modal-content .panel-content { padding: 25px; }
+        .modal-content img { width: 100%; height: auto; border: 4px solid var(--black); margin-bottom: 20px; box-shadow: 6px 6px 0px var(--pink); }
+        
+        /* --- CUSTOMIZATION TOOLS --- */
+        .tool-section { margin-bottom: 12px; border-bottom: 2px dashed var(--pink); padding-bottom: 12px; width: 100%; text-align: left; }
+        .tool-label { font-weight: bold; font-size: 18px; margin-bottom: 5px; display: block; text-transform: uppercase; }
+        .instruction-text { font-size: 14px; color: #666; margin-top: 5px; font-style: italic; line-height: 1.2; }
+        
+        .color-picker { width: 40px; height: 40px; padding: 0; border: 3px solid var(--black); cursor: pointer; box-shadow: 2px 2px 0px var(--pink);}
+        .tool-input { font-family: inherit; font-size: 20px; padding: 8px; border: 3px solid var(--black); flex-grow: 1; width: 50px; outline: none; box-sizing: border-box; }
+        
+        .sticker-btn { font-size: 26px; background: var(--white); border: 2px solid var(--black); cursor: pointer; padding: 4px 8px; box-shadow: 2px 2px 0px var(--pink); margin: 2px; transition: 0.1s;}
+        .sticker-btn.active { background: var(--pink); }
+
+        .size-slider { width: 100%; cursor: pointer; accent-color: var(--black); margin-top: 5px; }
+
+        /* Interactive Canvas Container */
+        .canvas-container {
+            border: 4px solid var(--black); background: var(--light-pink); max-width: 100%; 
+            height: 480px; overflow: auto; cursor: crosshair; touch-action: none; width: 100%;
+            box-shadow: inset 4px 4px 10px rgba(0,0,0,0.1); margin-bottom: 10px; padding: 15px; box-sizing: border-box;
+        }
+        #mainCanvas { display: block; margin: 0 auto; background: white; max-width: 100%; height: auto; border: 3px solid var(--black);}
+
+        canvas#hiddenCanvas { display: none; }
+        
+        .copyright-trademark { position: absolute; bottom: 5px; right: 15px; font-size: 16px; color: var(--black); opacity: 0.7; pointer-events: none; letter-spacing: 1px; z-index: 1000; }
+
+        /* ========================================= */
+        /* --- MOBILE RESPONSIVENESS CSS ADDED --- */
+        /* ========================================= */
+        @media (max-width: 850px) {
+            body { padding: 10px; }
+            .screen {
+                flex-direction: column;
+                gap: 15px;
+                align-items: center;
+            }
+            .panel {
+                width: 100%;
+                max-width: 100%;
+            }
+            .side-panel {
+                width: 100%;
+                /* Stack the camera/canvas ON TOP of the tools on mobile */
+                order: 2; 
+            }
+            .main-panel {
+                order: 1;
+            }
+            .button-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            /* Adjust Batch Actions row in gallery for mobile */
+            #btn-check-all, #btn-uncheck-all, #btn-delete-selected, #btn-save-selected {
+                font-size: 16px !important;
+                padding: 5px !important;
+            }
+            div[style*="display: flex; gap: 10px; width: 100%; margin-bottom: 15px;"] {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            }
+            #countdownOverlay {
+                font-size: 80px;
+            }
+            .action-btn {
+                font-size: 24px;
+            }
+            #finalImagePreview {
+                max-width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="boot-screen">
+        <div class="boot-text-container">
+            <p class="boot-line">> Loading Cotton Candy OS...</p>
+            <p class="boot-line">> Mounting aesthetic drivers... [OK]</p>
+            <p class="boot-line">> Allocating sparkles and glitter... [100%]</p>
+            <p class="boot-line">> Initializing camera...</p>
+            <p class="boot-line" style="color: var(--white);">> Welcome to Cotton Candy OS Photo Booth! (* ^ ω ^)<span class="blink-cursor">_</span></p>
+        </div>
+    </div>
+
+    <div id="screen-camera" class="screen active">
+        <div class="panel side-panel">
+            <div class="window-header"><span>✧ camera_tools.exe</span></div>
+            <div class="panel-content">
+                <h3 style="font-size: 20px;">✧ FILTERS ✧</h3>
+                <div class="scroll-list" id="filterList"></div>
+                
+                <div style="width: 100%; border-top: 3px dashed var(--pink); padding-top: 0px;">
+                    <h3 style="font-size: 20px; padding: 2px 10px; margin-bottom: 10px;">✧ TIMER ✧</h3>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="list-btn timer-btn interactive active" data-val="0" style="margin-bottom:0; text-align:center; padding:5px;">OFF</button>
+                        <button class="list-btn timer-btn interactive" data-val="3" style="margin-bottom:0; text-align:center; padding:5px;">3S</button>
+                        <button class="list-btn timer-btn interactive" data-val="5" style="margin-bottom:0; text-align:center; padding:5px;">5S</button>
+                    </div>
+                </div>
+
+                <div style="width: 100%; border-top: 3px dashed var(--pink); padding-top: 15px; margin-top: 30px; display: flex; flex-direction: column; align-items: center;">
+                    <h3 style="font-size: 20px; padding: 2px 10px; margin-bottom: 10px;">✧ CREATOR'S INSTAGRAM ✧</h3>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://www.instagram.com/sereiatalia/&color=1a1a1a&bgcolor=ffffff" alt="Instagram QR Code" style="border: 2px solid var(--black); box-shadow: 4px 4px 0px var(--pink); width: 100px; height: 100px; padding: 5px; background: white;">
+                    <span style="margin-top: 8px; font-weight: bold; font-size: 18px;">@sereiatalia</span>
+                </div>
+
+            </div>
+        </div>
+        <div class="panel main-panel">
+            <div class="window-header"><span>✧ camera.exe</span></div>
+            <div class="panel-content">
+                <h2>Photo Booth</h2>
+                <div class="camera-wrapper" id="cameraBox">
+                    <video id="videoElement" autoplay playsinline></video>
+                    <div class="flash-overlay" id="flashOverlay"></div>
+                    <div id="countdownOverlay"></div>
+                </div>
+                <button class="action-btn interactive" id="btn-snap">SNAP >></button>
+                <div class="button-row">
+                    <button class="action-btn secondary interactive" id="nav-to-gallery">GALLERY [♥]</button>
+                    <button class="action-btn blue interactive" id="nav-to-create">CREATE STRIP >></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-gallery" class="screen">
+        <div class="panel main-panel" style="max-width: 900px;">
+            <div class="window-header"><span>✧ my_gallery.exe</span></div>
+            <div class="panel-content">
+                <div class="button-row" style="margin-bottom: 20px; justify-content: center;">
+                    <button class="action-btn secondary interactive" style="width:auto; margin-bottom:0;" id="gal-back-camera"><< CAMERA</button>
+                    <button class="action-btn blue interactive" style="width:auto; margin-bottom:0;" id="gal-to-create">CREATE STRIP >></button>
+                </div>
+
+                <div style="display: flex; gap: 10px; width: 100%; margin-bottom: 15px; background: var(--pink); padding: 10px; border: 2px solid var(--black); box-sizing: border-box;">
+                    <button class="list-btn interactive" id="btn-check-all" style="margin:0; font-size: 20px; text-align: center; font-weight: bold;">CHECK ALL</button>
+                    <button class="list-btn interactive" id="btn-uncheck-all" style="margin:0; font-size: 20px; text-align: center; font-weight: bold;">UNCHECK ALL</button>
+                    <button class="list-btn interactive" id="btn-delete-selected" style="margin:0; font-size: 20px; text-align: center; background: #ff4d4d; color: white; font-weight: bold;">DELETE</button>
+                    <button class="list-btn interactive active" id="btn-save-selected" style="margin:0; font-size: 20px; text-align: center; background: var(--white); color: var(--black);">SAVE ALL (POLAROIDS)</button>
+                </div>
+
+                <div class="gallery-grid" id="galleryGridFull"></div>
+                <p id="emptyGalleryMsg" style="margin-top: 30px; color: var(--black); font-size: 28px; background: var(--white); padding: 10px 20px; border: 3px dashed var(--pink); display: none;">No photos yet! Go snap some.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="photoModal">
+        <div class="panel" style="max-width: 600px; width: 100%;">
+            <div class="window-header"><span>✧ viewer.exe</span><span id="close-x" class="interactive">X</span></div>
+            <div class="panel-content">
+                <img id="modalImage" style="width:100%; border:3px solid black; margin-bottom:15px;">
+                <div class="button-row">
+                    <button class="action-btn secondary interactive" id="modal-close">CLOSE</button>
+                    <button class="action-btn interactive" style="background:var(--black); color:white;" id="modal-delete">DELETE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-create" class="screen">
+        <div class="panel side-panel">
+            <div class="window-header"><span>✧ layout.exe</span></div>
+            <div class="panel-content">
+                <div class="scroll-list" id="layoutList"></div>
+                <div style="margin-top: auto; padding-top: 20px; border-top: 3px dashed var(--pink); width: 100%;">
+                    <p style="font-size: 22px; font-weight: bold;">SELECTED: <span id="selectCount">0</span>/<span id="selectNeeded">0</span></p>
+                    <button class="action-btn blue interactive" id="btn-proceed-custom" disabled>NEXT >></button>
+                    <button class="action-btn secondary interactive" id="create-back-camera">CANCEL</button>
+                </div>
+            </div>
+        </div>
+        <div class="panel main-panel">
+            <div class="window-header"><span>✧ select_photos.exe</span></div>
+            <div class="panel-content"><div class="gallery-grid" id="galleryGridSelect"></div></div>
+        </div>
+    </div>
+
+    <div id="screen-prompt" class="screen">
+        <div class="panel main-panel" style="max-width: 600px;">
+            <div class="window-header"><span>✧ alert.exe</span><span id="prompt-close-x" class="interactive">X</span></div>
+            <div class="panel-content" style="padding: 40px;">
+                <p style="font-size: 24px; font-weight: bold;">Decorate your strip with stickers and text?</p>
+                <button class="action-btn blue interactive" id="btn-yes-custom">YES, DECORATE! 🌸</button>
+                <button class="action-btn secondary interactive" id="btn-no-custom">NO, KEEP IT PLAIN 🤍</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-customize" class="screen">
+        <div class="panel side-panel" style="width: 300px;">
+            <div class="window-header"><span>✧ tools.exe</span></div>
+            <div class="panel-content" style="overflow-y:auto; max-height: 75vh;">
+                <div class="tool-section">
+                    <p class="tool-label">FRAME STYLE</p>
+                    <select id="frameSelect" class="tool-input" style="width: 100%;">
+                        <option value="white">Pure White</option>
+                        <option value="pink">Soft Pink</option>
+                        <option value="black">Dark Mode</option>
+                        <option value="checkered">Y2K Checks</option>
+                    </select>
+                </div>
+                <div class="tool-section">
+                    <p class="tool-label"><input type="radio" name="toolMode" value="draw" checked> BRUSH</p>
+                    <div style="display:flex; gap: 5px;">
+                        <input type="color" id="brushColor" style="width:40px; height:40px; cursor:pointer;" value="#ffb6c1">
+                        <input type="range" id="brushSize" min="2" max="30" value="8" class="size-slider">
+                    </div>
+                </div>
+                <div class="tool-section">
+                    <p class="tool-label"><input type="radio" name="toolMode" value="sticker"> STICKERS</p>
+                    <div id="stickerPalette" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 5px;">
+                        <button class="sticker-btn active" data-val="𖹭">𖹭</button>
+                        <button class="sticker-btn" data-val="ʚɞ">ʚɞ</button>
+                        <button class="sticker-btn" data-val=".ᐟ">.ᐟ</button>
+                        <button class="sticker-btn" data-val="₊⊹">₊⊹</button>
+                        <button class="sticker-btn" data-val="꩜">꩜</button>
+                        <button class="sticker-btn" data-val="✿">✿</button>
+                        <button class="sticker-btn" data-val="୨ৎ">୨ৎ</button>
+                        <button class="sticker-btn" data-val="☆">☆</button>
+                    </div>
+                    <p class="tool-label" style="font-size:14px; margin-top:10px;">STICKER SIZE</p>
+                    <input type="range" id="stickerSize" class="size-slider" min="20" max="150" value="60">
+                    <p class="instruction-text">How to put stickers: Pick an icon, adjust size, then click on the photo strip to stamp it!</p>
+                </div>
+                <div class="tool-section" style="border:none;">
+                    <p class="tool-label"><input type="radio" name="toolMode" value="text"> ADD TEXT</p>
+                    <input type="text" id="textInput" placeholder="Type here..." style="width:100%; padding:8px; border:2px solid black; margin-bottom:5px;">
+                    <div style="display:flex; gap:5px;">
+                        <input type="color" id="textColor" style="width:40px; height:40px; border:2px solid black;" value="#000000">
+                        <select id="fontSelect" style="flex-grow:1; border:2px solid black;">
+                            <option value="VT323">Pixel</option>
+                            <option value="'Press Start 2P'">Arcade</option>
+                            <option value="'Pixelify Sans'">Thick</option>
+                        </select>
+                    </div>
+                    <p class="tool-label" style="font-size:14px; margin-top:10px;">FONT SIZE</p>
+                    <input type="range" id="fontSize" class="size-slider" min="15" max="100" value="40">
+                    <p class="instruction-text">How to put text: Type your message, adjust size/color, then click on the photo strip to place it!</p>
+                </div>
+                <button class="action-btn secondary" id="btn-undo">UNDO</button>
+            </div>
+        </div>
+        <div class="panel main-panel">
+            <div class="window-header"><span>✧ canvas.exe</span></div>
+            <div class="panel-content">
+                <div class="canvas-container"><canvas id="mainCanvas"></canvas></div>
+                <button class="action-btn blue" id="btn-finish-custom" style="max-width: 400px; margin-top:10px;">FINISH & EXPORT >></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-download" class="screen">
+        <div class="panel main-panel">
+            <div class="window-header"><span>✧ export.exe</span></div>
+            <div class="panel-content">
+                <img id="finalImagePreview" style="max-height: 500px; border: 3px solid black; box-shadow: 8px 8px 0px var(--pink);">
+                <div class="button-row" style="margin-top:20px; justify-content: center;">
+                    <button class="action-btn secondary" style="width:auto;" id="btn-start-over">☆⋆｡<< CAMERA 𖦹°‧★</button>
+                    <button class="action-btn blue" style="width:auto;" id="btn-download"> ๋𖤐 ｡>> DOWNLOAD ‧₊💿˚</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="hiddenCanvas"></canvas>
+    <div class="copyright-trademark">ꪆৎ Made by. sereiatalia</div>
+
+    <script>
+        // ========================================= 
+        // --- BOOT SEQUENCE LOGIC ADDED ---         
+        // ========================================= 
+        document.addEventListener("DOMContentLoaded", () => {
+            const bootScreen = document.getElementById('boot-screen');
+            const bootLines = document.querySelectorAll('.boot-line');
+            let delay = 500; // Initial delay
+            
+            bootLines.forEach((line) => {
+                setTimeout(() => {
+                    line.style.display = 'block';
+                }, delay);
+                delay += 800; // Time between each line appearing
+            });
+            
+            // Fade out the boot screen after all lines are shown
+            setTimeout(() => {
+                bootScreen.style.opacity = '0';
+                setTimeout(() => { bootScreen.style.display = 'none'; }, 500); 
+            }, delay + 1000); 
+        });
+
+        // --- AUDIO ---
+        const snapSound = new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_2910d6e665.mp3'); 
+        const popSound = new Audio('https://cdn.pixabay.com/download/audio/2021/08/04/audio_32c0356bf3.mp3'); 
+        function playPop() { popSound.currentTime = 0; popSound.play().catch(()=>{}); }
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button') || e.target.closest('.list-btn') || e.target.closest('.gallery-item')) {
+                if (e.target.id !== 'btn-snap') playPop();
+            }
+        });
+
+        // --- STATE ---
+        const Q = 3; 
+        let gallery = [], gallerySelected = [], selectedPhotos = [], currentFilter = 'none', currentLayoutId = '3cut', customHistory = []; 
+        let timerSetting = 0;
+
+        const layouts = {
+            'solo': { shots: 1, w: 440, h: 340, coords: [{x:20, y:20}] },
+            '2cut': { shots: 2, w: 440, h: 660, coords: [{x:20, y:20}, {x:20, y:340}] },
+            '3cut': { shots: 3, w: 440, h: 980, coords: [{x:20, y:20}, {x:20, y:340}, {x:20, y:660}] },
+            '4cut': { shots: 4, w: 440, h: 1300, coords: [{x:20, y:20}, {x:20, y:340}, {x:20, y:660}, {x:20, y:980}] },
+            'grid': { shots: 4, w: 860, h: 660, coords: [{x:20, y:20}, {x:440, y:20}, {x:20, y:340}, {x:440, y:340}] }
+        };
+
+        const filters = [
+            { name: "Normal", css: "none" }, { name: "Kawaii", css: "brightness(1.2) saturate(1.4)" },
+            { name: "Bubblegum", css: "sepia(1) hue-rotate(290deg) saturate(2)" }, { name: "Doll Face", css: "contrast(1.5) brightness(1.1) saturate(1.4)" },
+            { name: "Fluorescent", css: "sepia(0.3) contrast(0.9) saturate(1.1) brightness(0.95)" }, { name: "Night Flash", css: "contrast(2) brightness(1.1) saturate(0.7)" },
+            { name: "Euphoria", css: "blur(1px) contrast(0.8) saturate(1.6)" }, { name: "8-Bit Gray", css: "grayscale(1) contrast(1.2)" },
+            { name: "Cyber Pink", css: "hue-rotate(320deg) saturate(2.5)" }, { name: "Angel Aura", css: "brightness(1.2) saturate(1.5) blur(0.5px)" },
+            { name: "Disposable", css: "sepia(0.5) contrast(1.5) saturate(0.8)" }, { name: "Twilight", css: "hue-rotate(200deg) saturate(0.8) contrast(1.3)" },
+            { name: "Peach Milk", css: "sepia(0.4) hue-rotate(350deg) saturate(1.8)" }, { name: "Overexposed", css: "brightness(1.4) contrast(0.8) saturate(1.2)" },
+            { name: "Cool Pink", css: "brightness(1.2) saturate(0.8) sepia(0.2) hue-rotate(310deg)" }, { name: "Airy Glow", css: "brightness(1.1) contrast(1.05) saturate(0.85) blur(0.5px)" },
+            { name: "Moody Fade", css: "brightness(0.9) contrast(1.15) saturate(0.7) sepia(0.1)" }, { name: "Detroit Mono", css: "grayscale(0.9) contrast(1.25) brightness(0.9)" },
+            { name: "Chicago Dark", css: "grayscale(0.6) sepia(0.4) contrast(1.2) brightness(0.85)" }, { name: "Fuzzy Dream", css: "brightness(1.25) contrast(1.2) saturate(1.1) hue-rotate(330deg) blur(0.6px)" }
+        ];
+
+        // --- INIT UI ---
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        filters.forEach((f, i) => {
+            const btn = document.createElement('button');
+            btn.className = `list-btn filter-btn interactive ${i === 0 ? 'active' : ''}`;
+            btn.innerText = `[${(i+1).toString().padStart(2, '0')}] ${f.name}`;
+            btn.onclick = () => {
+                currentFilter = f.css; document.getElementById('videoElement').style.filter = f.css;
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            };
+            document.getElementById('filterList').appendChild(btn);
+        });
+
+        document.querySelectorAll('.timer-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                timerSetting = parseInt(btn.getAttribute('data-val'));
+            };
+        });
+
+        // Added playsinline to the HTML tag, but also setting it via JS for strict mobile browser policies (like iOS Safari)
+        const videoElement = document.getElementById('videoElement');
+        videoElement.setAttribute('playsinline', '');
+        
+        navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } })
+            .then(s => videoElement.srcObject = s)
+            .catch(e => {
+                console.error("Camera access error:", e);
+                alert("Please allow camera access to use the photobooth! 🌸");
+            });
+
+        // --- SNAP LOGIC WITH TIMER ---
+        document.getElementById('btn-snap').onclick = () => {
+            if (timerSetting === 0) { takeSnapshot(); } 
+            else {
+                let count = timerSetting;
+                const btnSnap = document.getElementById('btn-snap');
+                const cdOverlay = document.getElementById('countdownOverlay');
+                btnSnap.disabled = true; btnSnap.style.opacity = '0.5';
+                cdOverlay.style.display = 'block'; cdOverlay.innerText = count;
+                playPop();
+
+                const timer = setInterval(() => {
+                    count--;
+                    if (count > 0) { cdOverlay.innerText = count; playPop(); } 
+                    else {
+                        clearInterval(timer); cdOverlay.style.display = 'none';
+                        takeSnapshot(); btnSnap.disabled = false; btnSnap.style.opacity = '1';
+                    }
+                }, 1000);
+            }
+        };
+
+        function takeSnapshot() {
+            const video = document.getElementById('videoElement');
+            const hCanvas = document.getElementById('hiddenCanvas');
+            const flash = document.getElementById('flashOverlay');
+            const galleryBtn = document.getElementById('nav-to-gallery');
+            
+            const targetW = 400 * Q; const targetH = 300 * Q;
+            hCanvas.width = targetW; hCanvas.height = targetH;
+            const ctx = hCanvas.getContext('2d');
+            
+            snapSound.currentTime = 0; snapSound.play().catch(e => console.log(e));
+            flash.classList.add('flash-active'); setTimeout(() => flash.classList.remove('flash-active'), 100);
+
+            let sw = video.videoWidth || targetW; 
+            let sh = video.videoHeight || targetH; 
+            let sx = 0, sy = 0;
+            
+            if (video.videoWidth > 0 && video.videoHeight > 0) {
+                const vRatio = video.videoWidth / video.videoHeight;
+                const tRatio = targetW / targetH;
+                if (vRatio > tRatio) { sh = video.videoHeight; sw = sh * tRatio; sx = (video.videoWidth - sw)/2; sy = 0; }
+                else { sw = video.videoWidth; sh = sw / tRatio; sx = 0; sy = (video.videoHeight - sh)/2; }
+            }
+
+            ctx.save(); ctx.filter = currentFilter; ctx.translate(targetW, 0); ctx.scale(-1, 1); 
+            ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH); ctx.restore();
+            
+            const dataUrl = hCanvas.toDataURL('image/png');
+            gallery.push(dataUrl);
+
+            // Fly-to-Gallery Animation
+            const clone = document.createElement('img'); clone.src = dataUrl; clone.className = 'anim-snap-clone';
+            const rect = video.getBoundingClientRect(); Object.assign(clone.style, { left: rect.left+'px', top: rect.top+'px', width: rect.width+'px', height: rect.height+'px' });
+            document.body.appendChild(clone);
+            const dest = galleryBtn.getBoundingClientRect();
+            try {
+                clone.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: `translate(${dest.left - rect.left}px, ${dest.top - rect.top}px) scale(0.1)`, opacity: 0 }], { duration: 600, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }).onfinish = () => clone.remove();
+            } catch(e) { clone.remove(); }
+        }
+
+        // --- NAVIGATION & GALLERY MULTI-SELECT ---
+        document.getElementById('nav-to-gallery').onclick = () => { gallerySelected = []; buildGalleryView(); showScreen('screen-gallery'); };
+        document.getElementById('gal-back-camera').onclick = () => showScreen('screen-camera');
+        
+        let activeModalIndex = -1;
+        function buildGalleryView() {
+            const grid = document.getElementById('galleryGridFull'); grid.innerHTML = '';
+            if(gallery.length === 0) { grid.innerHTML = '<p>No photos yet!</p>'; return; }
+            
+            gallery.forEach((src, index) => {
+                const div = document.createElement('div');
+                div.className = 'gallery-item interactive';
+                if (gallerySelected.includes(index)) div.classList.add('selected');
+                div.innerHTML = `<img src="${src}">`;
+                
+                const viewBtn = document.createElement('div'); viewBtn.innerHTML = '🔍'; viewBtn.className = 'view-icon interactive';
+                viewBtn.onclick = (e) => { e.stopPropagation(); document.getElementById('modalImage').src = src; document.getElementById('photoModal').style.display = 'flex'; window.currentDeleteIndex = index; };
+                div.appendChild(viewBtn);
+
+                if (gallerySelected.includes(index)) {
+                    const badge = document.createElement('div'); badge.className = 'selection-badge'; badge.innerText = '✓'; div.appendChild(badge);
+                }
+
+                div.onclick = () => {
+                    const pos = gallerySelected.indexOf(index);
+                    if (pos > -1) gallerySelected.splice(pos, 1); else gallerySelected.push(index);
+                    buildGalleryView();
+                };
+                grid.appendChild(div);
+            });
+        }
+
+        // --- BATCH ACTIONS ---
+        document.getElementById('btn-check-all').onclick = () => { gallerySelected = gallery.map((_, i) => i); buildGalleryView(); };
+        document.getElementById('btn-uncheck-all').onclick = () => { gallerySelected = []; buildGalleryView(); };
+        document.getElementById('btn-delete-selected').onclick = () => {
+            if (gallerySelected.length === 0) return;
+            gallery = gallery.filter((_, i) => !gallerySelected.includes(i));
+            gallerySelected = []; buildGalleryView();
+        };
+
+        // Save All as Polaroids
+        document.getElementById('btn-save-selected').onclick = async () => {
+            if (gallerySelected.length === 0) return;
+            
+            const imgW = 400 * Q; const imgH = 300 * Q;
+            const padTop = 20 * Q; const padSide = 20 * Q; const padBottom = 80 * Q;
+            
+            for (let i = 0; i < gallerySelected.length; i++) {
+                const pCanvas = document.createElement('canvas');
+                pCanvas.width = imgW + (padSide * 2);
+                pCanvas.height = imgH + padTop + padBottom;
+                const pCtx = pCanvas.getContext('2d');
+                
+                pCtx.fillStyle = 'white'; pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
+                pCtx.strokeStyle = '#1a1a1a'; pCtx.lineWidth = 4 * Q; pCtx.strokeRect(0, 0, pCanvas.width, pCanvas.height);
+                
+                const img = new Image(); img.src = gallery[gallerySelected[i]];
+                await new Promise(r => { img.onload = r; img.onerror = r; });
+                
+                pCtx.drawImage(img, padSide, padTop, imgW, imgH);
+                pCtx.lineWidth = 2 * Q; pCtx.strokeRect(padSide, padTop, imgW, imgH);
+                
+                const link = document.createElement('a'); link.href = pCanvas.toDataURL('image/png');
+                link.download = `polaroid_export_${i + 1}.png`; link.click();
+                
+                await new Promise(r => setTimeout(r, 400)); 
+            }
+        };
+
+        document.getElementById('modal-close').onclick = () => document.getElementById('photoModal').style.display = 'none';
+        document.getElementById('modal-delete').onclick = () => {
+            gallery.splice(window.currentDeleteIndex, 1);
+            document.getElementById('photoModal').style.display = 'none';
+            document.getElementById('nav-to-gallery').click();
+        };
+
+        // --- CREATE STRIP ---
+        document.getElementById('nav-to-create').onclick = () => {
+            selectedPhotos = []; const lList = document.getElementById('layoutList'); lList.innerHTML = '';
+            Object.keys(layouts).forEach(key => {
+                const btn = document.createElement('button'); btn.className = `list-btn interactive ${key === currentLayoutId ? 'active' : ''}`; btn.innerText = layouts[key].shots + ' Shots - ' + key.toUpperCase();
+                btn.onclick = () => { currentLayoutId = key; selectedPhotos = []; document.querySelectorAll('#layoutList .list-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderSelection(); };
+                lList.appendChild(btn);
+            });
+            renderSelection(); showScreen('screen-create');
+        };
+        document.getElementById('gal-to-create').onclick = document.getElementById('nav-to-create').onclick;
+
+        function renderSelection() {
+            const grid = document.getElementById('galleryGridSelect'); grid.innerHTML = ''; const needed = layouts[currentLayoutId].shots;
+            document.getElementById('selectNeeded').innerText = needed; document.getElementById('selectCount').innerText = selectedPhotos.length;
+            document.getElementById('btn-proceed-custom').disabled = selectedPhotos.length !== needed;
+            gallery.forEach((src, i) => {
+                const div = document.createElement('div'); div.className = 'gallery-item interactive'; const idx = selectedPhotos.indexOf(i); if (idx > -1) div.classList.add('selected');
+                div.innerHTML = `<img src="${src}">${idx > -1 ? `<div class="selection-badge">${idx+1}</div>` : ''}`;
+                div.onclick = () => { const pos = selectedPhotos.indexOf(i); if (pos > -1) selectedPhotos.splice(pos, 1); else if (selectedPhotos.length < needed) selectedPhotos.push(i); renderSelection(); };
+                grid.appendChild(div);
+            });
+        }
+        document.getElementById('create-back-camera').onclick = () => showScreen('screen-camera');
+        document.getElementById('btn-proceed-custom').onclick = () => showScreen('screen-prompt');
+
+        // --- CUSTOMIZE ---
+        const mainCanvas = document.getElementById('mainCanvas'), mCtx = mainCanvas.getContext('2d');
+        let baseImagesLoaded = [];
+        document.getElementById('btn-no-custom').onclick = async () => { await compileBaseCanvas(); redrawWorkspace(); document.getElementById('finalImagePreview').src = mainCanvas.toDataURL(); showScreen('screen-download'); };
+        document.getElementById('btn-yes-custom').onclick = async () => { customHistory = []; await compileBaseCanvas(); redrawWorkspace(); showScreen('screen-customize'); };
+
+        async function compileBaseCanvas() {
+            const layout = layouts[currentLayoutId]; mainCanvas.width = layout.w * Q; mainCanvas.height = layout.h * Q;
+            baseImagesLoaded = [];
+            for (let i of selectedPhotos) {
+                const img = new Image(); img.src = gallery[i];
+                await new Promise(r => { img.onload = r; img.onerror = r; }); baseImagesLoaded.push(img);
+            }
+        }
+
+        function redrawWorkspace() {
+            const layout = layouts[currentLayoutId], w = mainCanvas.width, h = mainCanvas.height, bg = document.getElementById('frameSelect').value;
+            mCtx.clearRect(0,0,w,h);
+            mCtx.fillStyle = bg === 'black' ? '#1a1a1a' : (bg === 'pink' ? '#ffe6ea' : '#ffffff');
+            mCtx.fillRect(0,0,w,h);
+            if (bg === 'checkered') {
+                mCtx.fillStyle = '#ffb6c1';
+                const s = 44*Q; for(let i=0; i<w; i+=s) for(let j=0; j<h; j+=s) if((Math.floor(i/s) + Math.floor(j/s))%2===0) mCtx.fillRect(i,j,s,s);
+            }
+            baseImagesLoaded.forEach((img, i) => { const p = layout.coords[i]; mCtx.drawImage(img, p.x*Q, p.y*Q, 400*Q, 300*Q); mCtx.strokeStyle = '#1a1a1a'; mCtx.lineWidth = 2*Q; mCtx.strokeRect(p.x*Q, p.y*Q, 400*Q, 300*Q); });
+            customHistory.forEach(h => {
+                if (h.type === 'draw') {
+                    mCtx.beginPath(); mCtx.strokeStyle = h.color; mCtx.lineWidth = h.size * Q; mCtx.lineCap='round';
+                    h.pts.forEach((pt, j) => j ? mCtx.lineTo(pt.x*Q, pt.y*Q) : mCtx.moveTo(pt.x*Q, pt.y*Q));
+                    mCtx.stroke();
+                } else if (h.type === 'sticker') {
+                    mCtx.font = (h.size*Q)+'px sans-serif'; mCtx.textAlign='center'; mCtx.textBaseline='middle'; 
+                    mCtx.fillText(h.val, h.x*Q, h.y*Q);
+                } else if (h.type === 'text') {
+                    mCtx.font = (h.fSize*Q)+'px ' + h.font; mCtx.fillStyle = h.color; mCtx.textAlign='center'; mCtx.textBaseline='middle';
+                    mCtx.fillText(h.text, h.x*Q, h.y*Q);
+                }
+            });
+        }
+
+        // --- TOOLS ---
+        let isDrawing = false, curPath = null, toolMode = 'draw';
+        document.querySelectorAll('input[name="toolMode"]').forEach(r => r.onchange = e => toolMode = e.target.value);
+        
+        // Touch support added for mobile drawing alongside mouse events
+        function startDraw(e) {
+            e.preventDefault();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const r = mainCanvas.getBoundingClientRect(), x = (clientX - r.left) * (mainCanvas.width / r.width) / Q, y = (clientY - r.top) * (mainCanvas.height / r.height) / Q;
+            if (toolMode === 'draw') {
+                isDrawing = true; curPath = { type: 'draw', color: document.getElementById('brushColor').value, size: document.getElementById('brushSize').value, pts: [{x,y}] };
+                customHistory.push(curPath);
+            } else if (toolMode === 'sticker') {
+                const val = document.querySelector('.sticker-btn.active').dataset.val, size = document.getElementById('stickerSize').value;
+                customHistory.push({ type: 'sticker', val, x, y, size });
+            } else if (toolMode === 'text') {
+                const txt = document.getElementById('textInput').value; if(!txt) return;
+                const fSize = document.getElementById('fontSize').value;
+                customHistory.push({ type: 'text', text: txt, x, y, color: document.getElementById('textColor').value, font: document.getElementById('fontSelect').value, fSize });
+            }
+            redrawWorkspace();
+        }
+        
+        function moveDraw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const r = mainCanvas.getBoundingClientRect();
+            curPath.pts.push({ x: (clientX - r.left) * (mainCanvas.width / r.width) / Q, y: (clientY - r.top) * (mainCanvas.height / r.height) / Q });
+            redrawWorkspace();
+        }
+        
+        function endDraw() { isDrawing = false; }
+
+        mainCanvas.addEventListener('mousedown', startDraw);
+        mainCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        
+        // Touch events for mobile
+        mainCanvas.addEventListener('touchstart', startDraw, {passive: false});
+        mainCanvas.addEventListener('touchmove', moveDraw, {passive: false});
+        window.addEventListener('touchend', endDraw);
+        
+        document.getElementById('btn-undo').onclick = () => { customHistory.pop(); redrawWorkspace(); };
+        document.getElementById('frameSelect').onchange = redrawWorkspace;
+        
+        document.querySelectorAll('.sticker-btn').forEach(b => b.onclick = () => {
+            document.querySelectorAll('.sticker-btn').forEach(s=>s.classList.remove('active'));
+            b.classList.add('active'); document.querySelector('input[value="sticker"]').checked = true; toolMode = 'sticker';
+        });
+
+        document.getElementById('btn-finish-custom').onclick = () => { document.getElementById('finalImagePreview').src = mainCanvas.toDataURL('image/png'); showScreen('screen-download'); };
+        document.getElementById('btn-start-over').onclick = () => showScreen('screen-camera');
+        document.getElementById('btn-download').onclick = () => { const a = document.createElement('a'); a.href = document.getElementById('finalImagePreview').src; a.download = 'y2k_cotdy.png'; a.click(); };
+    </script>
+</body>
+</html>
