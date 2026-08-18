@@ -185,6 +185,8 @@
         
         .color-picker { width: 40px; height: 40px; padding: 0; border: 3px solid var(--black); cursor: pointer; box-shadow: 2px 2px 0px var(--pink);}
         .tool-input { font-family: inherit; font-size: 20px; padding: 8px; border: 3px solid var(--black); flex-grow: 1; width: 50px; outline: none; box-sizing: border-box; }
+        #textInput { display: block; width: 100%; min-width: 0; box-sizing: border-box; }
+        #fontSelect { min-height: 40px; font-family: inherit; font-size: 18px; padding: 4px; box-sizing: border-box; }
         
         .sticker-btn { font-size: 26px; background: var(--white); border: 2px solid var(--black); cursor: pointer; padding: 4px 8px; box-shadow: 2px 2px 0px var(--pink); margin: 2px; transition: 0.1s;}
         .sticker-btn.active { background: var(--pink); }
