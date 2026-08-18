@@ -10,6 +10,8 @@
             bootLines.forEach((line) => {
                 setTimeout(() => {
                     line.style.display = 'block';
+                    const bar = document.getElementById('boot-progress-bar');
+                    if (bar) bar.style.width = Math.min(100, (Array.from(bootLines).indexOf(line) + 1) * 20) + '%';
                 }, delay);
                 delay += 800; // Time between each line appearing
             });
@@ -60,10 +62,36 @@
         ];
 
         // --- INIT UI ---
+        const LOCAL_KEY = 'cottonCandyPhotoboothState';
+        let cursorMode = localStorage.getItem('cottonCandyCursor') || 'sparkle';
+        function saveLocalState() {
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ screen: document.querySelector('.screen.active')?.id || 'screen-camera', gallery, gallerySelected, selectedPhotos, currentFilter, currentLayoutId, timerSetting, cursorMode })); } catch (e) { console.warn('Local save unavailable', e); }
+        }
+        function loadLocalState() {
+            try { const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); if (!saved) return;
+                gallery = saved.gallery || []; gallerySelected = saved.gallerySelected || []; selectedPhotos = saved.selectedPhotos || [];
+                currentFilter = saved.currentFilter || 'none'; currentLayoutId = saved.currentLayoutId || '3cut'; timerSetting = saved.timerSetting || 0; cursorMode = saved.cursorMode || cursorMode;
+                if (document.getElementById('cursorMode')) document.getElementById('cursorMode').value = cursorMode;
+                setTimeout(() => { if (saved.screen && document.getElementById(saved.screen)) { if (saved.screen === 'screen-gallery') buildGalleryView(); showScreen(saved.screen); } }, 100);
+            } catch (e) { console.warn('Local restore unavailable', e); }
+        }
         function showScreen(screenId) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(screenId).classList.add('active');
+            saveLocalState();
         }
+
+        function setupMagicalUI() {
+            const symbols = { sparkle: ['✦','✧','⋆'], heart: ['♡','♥','❤'], bow: ['୨୧','🎀','⌁'], star: ['★','☆','✦'] };
+            const decor = document.getElementById('floating-decorations');
+            ['♡','✦','☆','☁','♥','✧','★','♡'].forEach((s, i) => { const el = document.createElement('span'); el.className = 'float-deco'; el.textContent = s; el.style.left = (8 + i * 12) + '%'; el.style.animationDelay = (-i * 1.6) + 's'; el.style.animationDuration = (10 + i % 4) + 's'; decor.appendChild(el); });
+            let lastTrail = 0;
+            document.addEventListener('pointermove', e => { if (Date.now() - lastTrail < 55) return; lastTrail = Date.now(); const el = document.createElement('span'); el.className = 'trail-deco'; const set = symbols[cursorMode] || symbols.sparkle; el.textContent = set[Math.floor(Math.random() * set.length)]; el.style.left = e.clientX + 'px'; el.style.top = e.clientY + 'px'; document.getElementById('cursor-trail').appendChild(el); setTimeout(() => el.remove(), 700); });
+            const cursor = document.getElementById('cursorMode'); cursor.value = cursorMode; cursor.onchange = () => { cursorMode = cursor.value; localStorage.setItem('cottonCandyCursor', cursorMode); saveLocalState(); };
+        }
+        setupMagicalUI();
+        loadLocalState();
+        document.addEventListener('click', () => setTimeout(saveLocalState, 0));
 
         filters.forEach((f, i) => {
             const btn = document.createElement('button');

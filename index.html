@@ -16,8 +16,13 @@
             <p class="boot-line">> Allocating sparkles and glitter... [100%]</p>
             <p class="boot-line">> Initializing camera...</p>
             <p class="boot-line" style="color: var(--white);">> Welcome to Cotton Candy OS Photo Booth! (* ^ ω ^)<span class="blink-cursor">_</span></p>
+            <div class="boot-progress"><span id="boot-progress-bar"></span></div>
+            <div id="boot-sticker" class="boot-sticker">✦</div>
         </div>
     </div>
+
+    <div id="floating-decorations" aria-hidden="true"></div>
+    <div id="cursor-trail" aria-hidden="true"></div>
 
     <div id="screen-camera" class="screen active">
         <div class="panel side-panel">
@@ -140,6 +145,15 @@
                         <option value="hearts">Heart Sprinkle</option>
                         <option value="sparkle">Pink Sparkle</option>
                         <option value="lace">Lace Edge</option>
+                    </select>
+                </div>
+                <div class="tool-section">
+                    <p class="tool-label">MAGICAL CURSOR</p>
+                    <select id="cursorMode" class="tool-input" style="width:100%;">
+                        <option value="sparkle">Sparkles</option>
+                        <option value="heart">Hearts</option>
+                        <option value="bow">Bows</option>
+                        <option value="star">Stars</option>
                     </select>
                 </div>
                 <div class="tool-section">
