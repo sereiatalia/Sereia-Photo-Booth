@@ -54,6 +54,7 @@
                 <h2>Photo Booth</h2>
                 <div class="camera-wrapper" id="cameraBox">
                     <video id="videoElement" autoplay playsinline></video>
+                    <div id="liveOverlay" aria-hidden="true"></div>
                     <div class="flash-overlay" id="flashOverlay"></div>
                     <div id="countdownOverlay"></div>
                 </div>
@@ -147,6 +148,19 @@
                         <option value="blue">Pastel Blue</option>
                         <option value="peach">Pastel Peach</option>
                     </select>
+                </div>
+                <div class="tool-section">
+                    <p class="tool-label">BEAUTY + OVERLAYS</p>
+                    <label class="instruction-text">Skin glow</label>
+                    <input type="range" id="beautyIntensity" class="size-slider" min="0" max="5" value="0">
+                    <select id="overlaySelect" class="tool-input" style="width:100%; margin-top:8px;">
+                        <option value="none">No overlay</option>
+                        <option value="sparkles">Sparkle veil</option>
+                        <option value="hearts">Heart veil</option>
+                        <option value="bubbles">Bubble veil</option>
+                        <option value="bows">Bow corners</option>
+                    </select>
+                    <input type="range" id="overlayOpacity" class="size-slider" min="0" max="100" value="55" title="Overlay opacity">
                 </div>
                 <div class="tool-section">
                     <p class="tool-label">MAGICAL CURSOR</p>

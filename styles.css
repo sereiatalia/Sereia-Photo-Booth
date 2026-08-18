@@ -121,6 +121,7 @@
         .camera-wrapper::after { content: '⌟'; position: absolute; bottom: 15px; right: 15px; font-size: 40px; color: var(--pink); z-index: 5; line-height: 20px; font-family: sans-serif;}
         
         video { transform: scaleX(-1); width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s; }
+        #liveOverlay { position:absolute; inset:0; z-index:6; pointer-events:none; display:flex; align-items:center; justify-content:center; font-size:42px; letter-spacing:22px; text-shadow:2px 2px var(--black); opacity:.55; white-space:pre-wrap; text-align:center; }
         .flash-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background: white; opacity: 0; pointer-events: none; z-index: 10; }
         .flash-active { opacity: 1 !important; transition: opacity 0.05s; }
 

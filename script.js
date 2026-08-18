@@ -37,6 +37,9 @@
         const Q = 3; 
         let gallery = [], gallerySelected = [], selectedPhotos = [], currentFilter = 'none', currentLayoutId = '3cut', customHistory = [], redoHistory = [];
         let timerSetting = 0;
+        let beautyIntensity = Number(localStorage.getItem('cottonCandyBeauty') || 0);
+        let overlayStyle = localStorage.getItem('cottonCandyOverlay') || 'none';
+        let overlayOpacity = Number(localStorage.getItem('cottonCandyOverlayOpacity') || 55);
 
         const layouts = {
             'solo': { shots: 1, w: 440, h: 340, coords: [{x:20, y:20}] },
@@ -103,7 +106,7 @@
             btn.className = `list-btn filter-btn interactive ${i === 0 ? 'active' : ''}`;
             btn.innerText = `[${(i+1).toString().padStart(2, '0')}] ${f.name}`;
             btn.onclick = () => {
-                currentFilter = f.css; document.getElementById('videoElement').style.filter = f.css;
+                currentFilter = f.css; applyCameraLook();
                 document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
             };
@@ -175,8 +178,11 @@
                 else { sw = video.videoWidth; sh = sw / tRatio; sx = 0; sy = (video.videoHeight - sh)/2; }
             }
 
-            ctx.save(); ctx.filter = currentFilter; ctx.translate(targetW, 0); ctx.scale(-1, 1); 
+            const beauty = Number(document.getElementById('beautyIntensity')?.value || 0);
+            ctx.save(); ctx.filter = currentFilter + (beauty ? ` brightness(${1 + beauty * .035}) saturate(${1 + beauty * .08}) contrast(${1 - beauty * .015}) blur(${beauty * .12}px)` : ''); ctx.translate(targetW, 0); ctx.scale(-1, 1); 
             ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH); ctx.restore();
+            const overlaySymbols = { sparkles: '✦  ✧  ✦\n  ✧  ✦  ✧', hearts: '♡  ♥  ♡\n  ♥  ♡  ♥', bubbles: '○   o   ○\n  O   ○   o', bows: '୨୧                 ୨୧' };
+            if (overlaySymbols[overlayStyle]) { ctx.save(); ctx.globalAlpha = Number(overlayOpacity) / 100; ctx.fillStyle = '#ffb6c1'; ctx.font = `${34 * Q}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(overlaySymbols[overlayStyle], targetW / 2, targetH / 2); ctx.restore(); }
             
             const dataUrl = hCanvas.toDataURL('image/png');
             gallery.push(dataUrl);
@@ -396,6 +402,20 @@
             if (!document.getElementById('screen-customize').classList.contains('active')) return;
             if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) { e.preventDefault(); if (e.key.toLowerCase() === 'y' || e.shiftKey) document.getElementById('btn-redo').click(); else document.getElementById('btn-undo').click(); }
         });
+
+        function applyCameraLook() {
+            const beauty = Number(document.getElementById('beautyIntensity')?.value || beautyIntensity);
+            const extra = beauty ? ` brightness(${1 + beauty * .035}) saturate(${1 + beauty * .08}) contrast(${1 - beauty * .015}) blur(${beauty * .12}px)` : '';
+            document.getElementById('videoElement').style.filter = currentFilter + extra;
+        }
+        function updateOverlay() {
+            const symbols = { sparkles: '✦  ✧  ✦\n  ✧  ✦  ✧', hearts: '♡  ♥  ♡\n  ♥  ♡  ♥', bubbles: '○   o   ○\n  O   ○   o', bows: '୨୧                 ୨୧' };
+            const live = document.getElementById('liveOverlay'); live.textContent = symbols[overlayStyle] || ''; live.style.opacity = Number(overlayOpacity) / 100;
+        }
+        const beautyControl = document.getElementById('beautyIntensity'); beautyControl.value = beautyIntensity; beautyControl.oninput = () => { beautyIntensity = Number(beautyControl.value); localStorage.setItem('cottonCandyBeauty', beautyIntensity); applyCameraLook(); };
+        const overlayControl = document.getElementById('overlaySelect'); overlayControl.value = overlayStyle; overlayControl.onchange = () => { overlayStyle = overlayControl.value; localStorage.setItem('cottonCandyOverlay', overlayStyle); updateOverlay(); };
+        const opacityControl = document.getElementById('overlayOpacity'); opacityControl.value = overlayOpacity; opacityControl.oninput = () => { overlayOpacity = Number(opacityControl.value); localStorage.setItem('cottonCandyOverlayOpacity', overlayOpacity); updateOverlay(); };
+        updateOverlay();
         document.getElementById('frameSelect').onchange = redrawWorkspace;
         document.getElementById('fontSelect').onchange = () => { document.getElementById('textInput').style.fontFamily = document.getElementById('fontSelect').value; };
         document.getElementById('fontSize').oninput = () => { document.getElementById('textInput').style.fontSize = document.getElementById('fontSize').value + 'px'; };
