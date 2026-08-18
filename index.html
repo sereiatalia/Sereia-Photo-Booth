@@ -442,7 +442,7 @@
                     <button class="action-btn secondary" id="btn-undo" type="button">UNDO</button>
                     <button class="action-btn secondary" id="btn-redo" type="button">REDO</button>
                 </div>
-                <p class="instruction-text">Tip: Ctrl/Cmd + Z undo · Ctrl/Cmd + Shift + Z redo</p>
+                <p class="instruction-text">Shortcuts: Ctrl/Cmd + Z undo · Ctrl/Cmd + Y or Ctrl/Cmd + Shift + Z redo</p>
             </div>
         </div>
         <div class="panel main-panel">
@@ -828,7 +828,7 @@
         document.getElementById('btn-redo').onclick = () => { if (!redoHistory.length) return; customHistory.push(redoHistory.pop()); redrawWorkspace(); };
         document.addEventListener('keydown', e => {
             if (!document.getElementById('screen-customize').classList.contains('active')) return;
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) document.getElementById('btn-redo').click(); else document.getElementById('btn-undo').click(); }
+            if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) { e.preventDefault(); if (e.key.toLowerCase() === 'y' || e.shiftKey) document.getElementById('btn-redo').click(); else document.getElementById('btn-undo').click(); }
         });
         document.getElementById('frameSelect').onchange = redrawWorkspace;
         
