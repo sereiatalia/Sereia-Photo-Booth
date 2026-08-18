@@ -72,7 +72,12 @@
                 gallery = saved.gallery || []; gallerySelected = saved.gallerySelected || []; selectedPhotos = saved.selectedPhotos || [];
                 currentFilter = saved.currentFilter || 'none'; currentLayoutId = saved.currentLayoutId || '3cut'; timerSetting = saved.timerSetting || 0; cursorMode = saved.cursorMode || cursorMode;
                 if (document.getElementById('cursorMode')) document.getElementById('cursorMode').value = cursorMode;
-                setTimeout(() => { if (saved.screen && document.getElementById(saved.screen)) { if (saved.screen === 'screen-gallery') buildGalleryView(); showScreen(saved.screen); } }, 100);
+                setTimeout(async () => { if (saved.screen && document.getElementById(saved.screen)) {
+                    if (saved.screen === 'screen-gallery') buildGalleryView();
+                    if (saved.screen === 'screen-create') renderSelection();
+                    if (saved.screen === 'screen-customize' && selectedPhotos.length) { await compileBaseCanvas(); redrawWorkspace(); }
+                    showScreen(saved.screen);
+                } }, 100);
             } catch (e) { console.warn('Local restore unavailable', e); }
         }
         function showScreen(screenId) {
