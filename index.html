@@ -196,6 +196,8 @@
         
         .sticker-btn { font-size: 26px; background: var(--white); border: 2px solid var(--black); cursor: pointer; padding: 4px 8px; box-shadow: 2px 2px 0px var(--pink); margin: 2px; transition: 0.1s;}
         .sticker-btn.active { background: var(--pink); }
+        .tool-mode-btn.active { background: var(--pink); box-shadow: 2px 2px 0 var(--black); }
+        .tool-mode-btn { width: 100%; text-align: center; }
 
         .size-slider { width: 100%; cursor: pointer; accent-color: var(--black); margin-top: 5px; }
 
@@ -259,6 +261,10 @@
                 max-width: 100%;
                 height: auto;
             }
+            #screen-customize .side-panel { order: 2; position: sticky; bottom: 8px; z-index: 20; max-height: 48vh !important; box-shadow: 6px 6px 0 var(--pink); }
+            #screen-customize .main-panel { order: 1; }
+            #screen-customize .panel-content { max-height: 44vh !important; padding: 12px; }
+            #screen-customize .canvas-container { height: min(58vh, 520px); }
         }
     </style>
 </head>
@@ -394,30 +400,31 @@
                     </select>
                 </div>
                 <div class="tool-section">
-                    <p class="tool-label"><input type="radio" name="toolMode" value="draw" checked> BRUSH</p>
+                    <button class="list-btn tool-mode-btn active" data-tool="draw" type="button">BRUSH</button>
                     <div style="display:flex; gap: 5px;">
                         <input type="color" id="brushColor" style="width:40px; height:40px; cursor:pointer;" value="#ffb6c1">
                         <input type="range" id="brushSize" min="2" max="30" value="8" class="size-slider">
                     </div>
                 </div>
                 <div class="tool-section">
-                    <p class="tool-label"><input type="radio" name="toolMode" value="sticker"> STICKERS</p>
+                    <button class="list-btn tool-mode-btn" data-tool="sticker" type="button">STICKERS</button>
                     <div id="stickerPalette" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 5px;">
-                        <button class="sticker-btn active" data-val="𖹭">𖹭</button>
-                        <button class="sticker-btn" data-val="ʚɞ">ʚɞ</button>
-                        <button class="sticker-btn" data-val=".ᐟ">.ᐟ</button>
-                        <button class="sticker-btn" data-val="₊⊹">₊⊹</button>
-                        <button class="sticker-btn" data-val="꩜">꩜</button>
+                        <button class="sticker-btn active" data-val="♡">♡</button>
+                        <button class="sticker-btn" data-val="♥">♥</button>
+                        <button class="sticker-btn" data-val="★">★</button>
+                        <button class="sticker-btn" data-val="✿">✿</button>
+                        <button class="sticker-btn" data-val="☁">☁</button>
                         <button class="sticker-btn" data-val="✿">✿</button>
                         <button class="sticker-btn" data-val="୨ৎ">୨ৎ</button>
                         <button class="sticker-btn" data-val="☆">☆</button>
                     </div>
                     <p class="tool-label" style="font-size:14px; margin-top:10px;">STICKER SIZE</p>
                     <input type="range" id="stickerSize" class="size-slider" min="20" max="150" value="60">
+                    <input type="color" id="stickerColor" class="color-picker" value="#ff69b4" title="Sticker color">
                     <p class="instruction-text">How to put stickers: Pick an icon, adjust size, then click on the photo strip to stamp it!</p>
                 </div>
                 <div class="tool-section" style="border:none;">
-                    <p class="tool-label"><input type="radio" name="toolMode" value="text"> ADD TEXT</p>
+                    <button class="list-btn tool-mode-btn" data-tool="text" type="button">ADD TEXT</button>
                     <input type="text" id="textInput" placeholder="Type here..." style="width:100%; padding:8px; border:2px solid black; margin-bottom:5px;">
                     <div style="display:flex; gap:5px;">
                         <input type="color" id="textColor" style="width:40px; height:40px; border:2px solid black;" value="#000000">
@@ -431,7 +438,11 @@
                     <input type="range" id="fontSize" class="size-slider" min="15" max="100" value="40">
                     <p class="instruction-text">How to put text: Type your message, adjust size/color, then click on the photo strip to place it!</p>
                 </div>
-                <button class="action-btn secondary" id="btn-undo">UNDO</button>
+                <div class="button-row" style="gap:6px;">
+                    <button class="action-btn secondary" id="btn-undo" type="button">UNDO</button>
+                    <button class="action-btn secondary" id="btn-redo" type="button">REDO</button>
+                </div>
+                <p class="instruction-text">Tip: Ctrl/Cmd + Z undo · Ctrl/Cmd + Shift + Z redo</p>
             </div>
         </div>
         <div class="panel main-panel">
@@ -494,7 +505,7 @@
 
         // --- STATE ---
         const Q = 3; 
-        let gallery = [], gallerySelected = [], selectedPhotos = [], currentFilter = 'none', currentLayoutId = '3cut', customHistory = []; 
+        let gallery = [], gallerySelected = [], selectedPhotos = [], currentFilter = 'none', currentLayoutId = '3cut', customHistory = [], redoHistory = [];
         let timerSetting = 0;
 
         const layouts = {
@@ -515,7 +526,9 @@
             { name: "Peach Milk", css: "sepia(0.4) hue-rotate(350deg) saturate(1.8)" }, { name: "Overexposed", css: "brightness(1.4) contrast(0.8) saturate(1.2)" },
             { name: "Cool Pink", css: "brightness(1.2) saturate(0.8) sepia(0.2) hue-rotate(310deg)" }, { name: "Airy Glow", css: "brightness(1.1) contrast(1.05) saturate(0.85) blur(0.5px)" },
             { name: "Moody Fade", css: "brightness(0.9) contrast(1.15) saturate(0.7) sepia(0.1)" }, { name: "Detroit Mono", css: "grayscale(0.9) contrast(1.25) brightness(0.9)" },
-            { name: "Chicago Dark", css: "grayscale(0.6) sepia(0.4) contrast(1.2) brightness(0.85)" }, { name: "Fuzzy Dream", css: "brightness(1.25) contrast(1.2) saturate(1.1) hue-rotate(330deg) blur(0.6px)" }
+            { name: "Chicago Dark", css: "grayscale(0.6) sepia(0.4) contrast(1.2) brightness(0.85)" }, { name: "Fuzzy Dream", css: "brightness(1.25) contrast(1.2) saturate(1.1) hue-rotate(330deg) blur(0.6px)" },
+            { name: "Candy Bloom", css: "brightness(1.18) saturate(1.7) contrast(0.95) blur(0.35px)" }, { name: "Pink Flash", css: "brightness(1.35) saturate(1.8) contrast(1.25) hue-rotate(345deg)" },
+            { name: "Soft Focus", css: "brightness(1.08) contrast(0.9) saturate(1.25) blur(1px)" }
         ];
 
         // --- INIT UI ---
@@ -724,7 +737,7 @@
         const mainCanvas = document.getElementById('mainCanvas'), mCtx = mainCanvas.getContext('2d');
         let baseImagesLoaded = [];
         document.getElementById('btn-no-custom').onclick = async () => { await compileBaseCanvas(); redrawWorkspace(); document.getElementById('finalImagePreview').src = mainCanvas.toDataURL(); showScreen('screen-download'); };
-        document.getElementById('btn-yes-custom').onclick = async () => { customHistory = []; await compileBaseCanvas(); redrawWorkspace(); showScreen('screen-customize'); };
+        document.getElementById('btn-yes-custom').onclick = async () => { customHistory = []; redoHistory = []; await compileBaseCanvas(); redrawWorkspace(); showScreen('screen-customize'); };
 
         async function compileBaseCanvas() {
             const layout = layouts[currentLayoutId]; mainCanvas.width = layout.w * Q; mainCanvas.height = layout.h * Q;
@@ -751,7 +764,7 @@
                     h.pts.forEach((pt, j) => j ? mCtx.lineTo(pt.x*Q, pt.y*Q) : mCtx.moveTo(pt.x*Q, pt.y*Q));
                     mCtx.stroke();
                 } else if (h.type === 'sticker') {
-                    mCtx.font = (h.size*Q)+'px sans-serif'; mCtx.textAlign='center'; mCtx.textBaseline='middle'; 
+                    mCtx.font = (h.size*Q)+'px sans-serif'; mCtx.fillStyle = h.color || '#ff69b4'; mCtx.textAlign='center'; mCtx.textBaseline='middle';
                     mCtx.fillText(h.val, h.x*Q, h.y*Q);
                 } else if (h.type === 'text') {
                     mCtx.font = (h.fSize*Q)+'px ' + h.font; mCtx.fillStyle = h.color; mCtx.textAlign='center'; mCtx.textBaseline='middle';
@@ -762,7 +775,11 @@
 
         // --- TOOLS ---
         let isDrawing = false, curPath = null, toolMode = 'draw';
-        document.querySelectorAll('input[name="toolMode"]').forEach(r => r.onchange = e => toolMode = e.target.value);
+        function selectTool(mode) {
+            toolMode = mode;
+            document.querySelectorAll('.tool-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === mode));
+        }
+        document.querySelectorAll('.tool-mode-btn').forEach(b => b.onclick = () => selectTool(b.dataset.tool));
         
         // Touch support added for mobile drawing alongside mouse events
         function startDraw(e) {
@@ -773,14 +790,14 @@
             const r = mainCanvas.getBoundingClientRect(), x = (clientX - r.left) * (mainCanvas.width / r.width) / Q, y = (clientY - r.top) * (mainCanvas.height / r.height) / Q;
             if (toolMode === 'draw') {
                 isDrawing = true; curPath = { type: 'draw', color: document.getElementById('brushColor').value, size: document.getElementById('brushSize').value, pts: [{x,y}] };
-                customHistory.push(curPath);
+                customHistory.push(curPath); redoHistory = [];
             } else if (toolMode === 'sticker') {
                 const val = document.querySelector('.sticker-btn.active').dataset.val, size = document.getElementById('stickerSize').value;
-                customHistory.push({ type: 'sticker', val, x, y, size });
+                customHistory.push({ type: 'sticker', val, x, y, size, color: document.getElementById('stickerColor').value }); redoHistory = [];
             } else if (toolMode === 'text') {
                 const txt = document.getElementById('textInput').value; if(!txt) return;
                 const fSize = document.getElementById('fontSize').value;
-                customHistory.push({ type: 'text', text: txt, x, y, color: document.getElementById('textColor').value, font: document.getElementById('fontSelect').value, fSize });
+                customHistory.push({ type: 'text', text: txt, x, y, color: document.getElementById('textColor').value, font: document.getElementById('fontSelect').value, fSize }); redoHistory = [];
             }
             redrawWorkspace();
         }
@@ -807,12 +824,17 @@
         mainCanvas.addEventListener('touchmove', moveDraw, {passive: false});
         window.addEventListener('touchend', endDraw);
         
-        document.getElementById('btn-undo').onclick = () => { customHistory.pop(); redrawWorkspace(); };
+        document.getElementById('btn-undo').onclick = () => { if (!customHistory.length) return; redoHistory.push(customHistory.pop()); redrawWorkspace(); };
+        document.getElementById('btn-redo').onclick = () => { if (!redoHistory.length) return; customHistory.push(redoHistory.pop()); redrawWorkspace(); };
+        document.addEventListener('keydown', e => {
+            if (!document.getElementById('screen-customize').classList.contains('active')) return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) document.getElementById('btn-redo').click(); else document.getElementById('btn-undo').click(); }
+        });
         document.getElementById('frameSelect').onchange = redrawWorkspace;
         
         document.querySelectorAll('.sticker-btn').forEach(b => b.onclick = () => {
             document.querySelectorAll('.sticker-btn').forEach(s=>s.classList.remove('active'));
-            b.classList.add('active'); document.querySelector('input[value="sticker"]').checked = true; toolMode = 'sticker';
+            b.classList.add('active'); selectTool('sticker');
         });
 
         document.getElementById('btn-finish-custom').onclick = () => { document.getElementById('finalImagePreview').src = mainCanvas.toDataURL('image/png'); showScreen('screen-download'); };
