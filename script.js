@@ -312,7 +312,8 @@
         function redrawWorkspace() {
             const layout = layouts[currentLayoutId], w = mainCanvas.width, h = mainCanvas.height, bg = document.getElementById('frameSelect').value;
             mCtx.clearRect(0,0,w,h);
-            mCtx.fillStyle = bg === 'black' ? '#1a1a1a' : (bg === 'pink' ? '#ffe6ea' : '#ffffff');
+            const frameColors = { white: '#ffffff', pink: '#ffe6ea', black: '#1a1a1a', lavender: '#e8d9ff', mint: '#d9f7e8', blue: '#d9efff', peach: '#ffe2d1' };
+            mCtx.fillStyle = frameColors[bg] || '#ffffff';
             mCtx.fillRect(0,0,w,h);
             if (bg === 'checkered') {
                 mCtx.fillStyle = '#ffb6c1';
@@ -322,15 +323,7 @@
                 mCtx.fillStyle = '#ffb6c1';
                 for (let i = -h; i < w + h; i += 56 * Q) mCtx.fillRect(i, 0, 24 * Q, h);
             }
-            baseImagesLoaded.forEach((img, i) => { const p = layout.coords[i]; mCtx.drawImage(img, p.x*Q, p.y*Q, 400*Q, 300*Q); mCtx.strokeStyle = '#1a1a1a'; mCtx.lineWidth = 2*Q; mCtx.strokeRect(p.x*Q, p.y*Q, 400*Q, 300*Q); });
-            if (bg === 'hearts' || bg === 'sparkle' || bg === 'lace') {
-                mCtx.save(); mCtx.font = (28 * Q) + 'px sans-serif'; mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle';
-                const mark = bg === 'hearts' ? '♥' : (bg === 'sparkle' ? '✦' : '•');
-                mCtx.fillStyle = bg === 'lace' ? '#ffffff' : '#ff69b4';
-                for (let x = 28 * Q; x < w; x += 48 * Q) { mCtx.fillText(mark, x, 14 * Q); mCtx.fillText(mark, x, h - 14 * Q); }
-                for (let y = 62 * Q; y < h - 30 * Q; y += 48 * Q) { mCtx.fillText(mark, 14 * Q, y); mCtx.fillText(mark, w - 14 * Q, y); }
-                mCtx.restore();
-            }
+            baseImagesLoaded.forEach((img, i) => { const p = layout.coords[i]; mCtx.drawImage(img, p.x*Q, p.y*Q, 400*Q, 300*Q); mCtx.strokeStyle = bg === 'black' ? '#ffffff' : '#1a1a1a'; mCtx.lineWidth = 2*Q; mCtx.strokeRect(p.x*Q, p.y*Q, 400*Q, 300*Q); });
             customHistory.forEach(h => {
                 if (h.type === 'draw') {
                     mCtx.beginPath(); mCtx.strokeStyle = h.color; mCtx.lineWidth = h.size * Q; mCtx.lineCap='round';
@@ -404,6 +397,8 @@
             if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) { e.preventDefault(); if (e.key.toLowerCase() === 'y' || e.shiftKey) document.getElementById('btn-redo').click(); else document.getElementById('btn-undo').click(); }
         });
         document.getElementById('frameSelect').onchange = redrawWorkspace;
+        document.getElementById('fontSelect').onchange = () => { document.getElementById('textInput').style.fontFamily = document.getElementById('fontSelect').value; };
+        document.getElementById('fontSize').oninput = () => { document.getElementById('textInput').style.fontSize = document.getElementById('fontSize').value + 'px'; };
         
         document.querySelectorAll('.sticker-btn').forEach(b => b.onclick = () => {
             document.querySelectorAll('.sticker-btn').forEach(s=>s.classList.remove('active'));
