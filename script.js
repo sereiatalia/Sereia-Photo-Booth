@@ -285,7 +285,19 @@
                 mCtx.fillStyle = '#ffb6c1';
                 const s = 44*Q; for(let i=0; i<w; i+=s) for(let j=0; j<h; j+=s) if((Math.floor(i/s) + Math.floor(j/s))%2===0) mCtx.fillRect(i,j,s,s);
             }
+            if (bg === 'candy') {
+                mCtx.fillStyle = '#ffb6c1';
+                for (let i = -h; i < w + h; i += 56 * Q) mCtx.fillRect(i, 0, 24 * Q, h);
+            }
             baseImagesLoaded.forEach((img, i) => { const p = layout.coords[i]; mCtx.drawImage(img, p.x*Q, p.y*Q, 400*Q, 300*Q); mCtx.strokeStyle = '#1a1a1a'; mCtx.lineWidth = 2*Q; mCtx.strokeRect(p.x*Q, p.y*Q, 400*Q, 300*Q); });
+            if (bg === 'hearts' || bg === 'sparkle' || bg === 'lace') {
+                mCtx.save(); mCtx.font = (28 * Q) + 'px sans-serif'; mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle';
+                const mark = bg === 'hearts' ? '♥' : (bg === 'sparkle' ? '✦' : '•');
+                mCtx.fillStyle = bg === 'lace' ? '#ffffff' : '#ff69b4';
+                for (let x = 28 * Q; x < w; x += 48 * Q) { mCtx.fillText(mark, x, 14 * Q); mCtx.fillText(mark, x, h - 14 * Q); }
+                for (let y = 62 * Q; y < h - 30 * Q; y += 48 * Q) { mCtx.fillText(mark, 14 * Q, y); mCtx.fillText(mark, w - 14 * Q, y); }
+                mCtx.restore();
+            }
             customHistory.forEach(h => {
                 if (h.type === 'draw') {
                     mCtx.beginPath(); mCtx.strokeStyle = h.color; mCtx.lineWidth = h.size * Q; mCtx.lineCap='round';
